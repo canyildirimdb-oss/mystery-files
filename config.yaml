@@ -1,0 +1,22 @@
+channel:
+  name: "Mystery Files / Gizem Dosyaları"
+  handle_en: "@MysteryFilesCase"
+  handle_tr: "@GizemDosyalariTR"
+
+video:
+  width: 1080
+  height: 1920
+  fps: 30
+  scenes_count: 6
+
+tts:
+  gemini_voice_en: "Charon"
+  gemini_voice_tr: "Charon"
+  edge_voice_en: "en-US-AndrewMultilingualNeural"
+  edge_voice_tr: "tr-TR-AhmetNeural"
+
+visual:
+  style_suffix: >
+    cinematic crime documentary still, moody chiaroscuro lighting, rain-slicked
+    noir atmosphere, 35mm film grain, ultra detailed, photorealistic, vertical 9:16,
+    no text, no watermark, no logos

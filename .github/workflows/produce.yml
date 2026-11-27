@@ -1,0 +1,64 @@
+name: 1 - Gizem Videosu Üret (EN + TR)
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Özel gizem konusu (boş bırakırsan otomatik seçer)"
+        required: false
+        default: ""
+  schedule:
+    - cron: "0 12 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ffmpeg & fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-liberation
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Mystery Files Pipeline (EN + TR)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CUSTOM_TOPIC: ${{ github.event.inputs.topic }}
+        run: python pipeline/generate.py
+
+      - name: Commit updated history.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add history.json
+          git diff --staged --quiet || git commit -m "chore: update mystery history [skip ci]"
+          git push
+
+      - name: Publish Release (EN + TR MP4 + Cover + Metadata)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mystery-${{ github.run_number }}
+          name: "Mystery Files #${{ github.run_number }} (EN + TR)"
+          body: "Otomatik üretilen Çözülmemiş Gizemler & Suç dosyası (İngilizce + Türkçe + Kapak + QA Raporu)."
+          files: |
+            output/mystery_EN.mp4
+            output/mystery_TR.mp4
+            output/cover_EN.jpg
+            output/cover_TR.jpg
+            output/metadata.json
