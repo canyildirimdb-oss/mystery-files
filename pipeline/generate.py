@@ -74,13 +74,16 @@ def _discover_models(client: genai.Client) -> dict[str, list[str]]:
         print(f"[discover] model list warning: {exc}")
 
     for fallback, target in [
-        (["gemini-3.7-flash", "gemini-2.5-flash", "gemini-2.0-flash"], text_m),
-        (["gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"], tts_m),
+        (["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.1-flash-lite"], text_m),
+        (["gemini-3.8-flash-tts", "gemini-2.5-flash-preview-tts"], tts_m),
         (["gemini-3.1-flash-lite-image", "gemini-2.5-flash-image"], img_m),
     ]:
         for f in fallback:
             if f not in target:
                 target.append(f)
+    # Prefer 3.x models first
+    tts_m.sort(key=lambda x: (0 if "3.8" in x or "3." in x else 1, x))
+    text_m.sort(key=lambda x: (0 if "3.8" in x or "3.7" in x else 1, x))
     return {"text": text_m, "tts": tts_m, "image": img_m}
 
 
@@ -315,7 +318,7 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,DejaVu Sans,64,&H00FFFFFF,&H0000D4FF,&H00000000,&HA0000000,1,0,0,0,100,100,1,0,1,4,2,2,70,70,420,1
+Style: Default,DejaVu Sans,54,&H00FFFFFF,&H0000D4FF,&H00000000,&HA0000000,1,0,0,0,100,100,1,0,1,4,2,2,85,85,420,1
 Style: Badge,DejaVu Sans,44,&H0000D4FF,&H00FFFFFF,&H00000000,&H90000000,1,0,0,0,100,100,2,0,3,3,0,8,60,60,180,1
 
 [Events]
